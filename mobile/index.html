@@ -1,0 +1,190 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Blox Fruits Mini - PC & Mobile</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial;background:#111;touch-action:none}
+#game{position:relative;width:100vw;height:100vh;overflow:hidden;background:#55b957}
+#player{position:absolute;width:42px;height:42px;background:#2196f3;border:3px solid #fff;border-radius:8px;z-index:20}
+.enemy{position:absolute;width:45px;height:45px;background:#e53935;border:3px solid #700;border-radius:10px;z-index:10}
+.hp{position:absolute;width:45px;height:7px;top:-13px;background:#222}.hpbar{height:100%;background:#00e676}
+#fruitZone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,70vw);height:190px;border:4px solid #ffd740;border-radius:25px;background:#ffffff22;color:#fff;text-align:center;padding-top:35px;z-index:3}
+#fruitZone .big{font-size:45px}
+#npc{position:absolute;width:70px;height:75px;background:#8e44ad;border:3px solid #fff;border-radius:15px;text-align:center;color:#fff;font-weight:bold;z-index:15}
+#npcFace{font-size:30px}
+#npcDialog{display:none;position:absolute;left:50%;top:calc(50% + 115px);transform:translateX(-50%);background:#111;color:#fff;border:2px solid #ffd740;border-radius:10px;padding:10px 18px;text-align:center;z-index:100}
+#ui{position:fixed;top:12px;left:12px;width:330px;max-width:calc(100vw - 24px);padding:14px;color:#fff;background:#000e;border-radius:12px;z-index:100;font-size:14px}
+#money{color:#00ff88;font-size:20px;font-weight:bold}
+.energyBox{width:100%;height:15px;background:#222;border:1px solid #fff;border-radius:8px;overflow:hidden}#energyBar{height:100%;background:#00bfff}
+#upgrade{position:fixed;right:12px;top:12px;width:280px;max-width:calc(100vw - 24px);background:#000e;color:#fff;padding:15px;border-radius:12px;z-index:100}
+#upgrade h2{margin:0 0 10px;text-align:center;color:#ffd740}
+button{cursor:pointer;border:0}
+.upgradeBtn,.saveBtn,.deleteBtn{width:100%;padding:9px;margin-top:7px;border-radius:7px;font-weight:bold}.upgradeBtn{background:#ffca28}.saveBtn{background:#2196f3;color:#fff}.deleteBtn{background:#e53935;color:#fff}
+#inventory{position:fixed;right:12px;bottom:12px;width:330px;max-width:calc(100vw - 24px);max-height:330px;overflow-y:auto;background:#000f;color:#fff;border:2px solid #ffd740;border-radius:12px;padding:14px;z-index:110}
+#inventory h2{margin:0 0 10px;text-align:center;color:#ffd740}.inventoryItem{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#292929;border:1px solid #777;border-radius:8px;padding:9px;margin:7px 0}.eatButton{background:#ff9800;color:#fff;border-radius:6px;padding:8px 10px;font-weight:bold}
+#levelBox{position:fixed;left:15px;bottom:15px;background:#000e;color:#fff;border:2px solid #ffd740;border-radius:10px;padding:10px 18px;font-size:21px;font-weight:bold;z-index:100}#levelNumber{color:#ffd740}
+#message{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);color:#fff;font-size:20px;font-weight:bold;text-shadow:2px 2px 3px #000;z-index:200;text-align:center}
+.damage{position:absolute;color:#ff0;font-size:22px;font-weight:bold;z-index:300;pointer-events:none;animation:damage .6s forwards}@keyframes damage{to{transform:translateY(-50px);opacity:0}}
+.shake{animation:shake .35s}@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-10px,5px)}50%{transform:translate(10px,-5px)}75%{transform:translate(-7px,-5px)}}
+
+#mobileControls{display:none;position:fixed;inset:0;z-index:500;pointer-events:none}
+#joyBase{position:absolute;left:22px;bottom:25px;width:145px;height:145px;border-radius:50%;background:#0006;border:2px solid #fff8;pointer-events:auto}
+#joyKnob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#fff9;border:2px solid #fff}
+.mobBtn{position:absolute;width:62px;height:62px;border-radius:50%;background:#000b;color:#fff;border:2px solid #fff8;font-weight:bold;font-size:16px;pointer-events:auto}
+#mbAttack{right:25px;bottom:40px;width:82px;height:82px;background:#e53935}
+#mbQ{right:125px;bottom:125px}#mbZ{right:25px;bottom:140px}#mbX{right:125px;bottom:40px}
+#mb1{right:225px;bottom:40px}#mbE{right:225px;bottom:125px}
+#mobileTip{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0009;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px}
+@media(max-width:700px){
+ #ui{font-size:11px;width:205px;padding:8px;top:6px;left:6px}
+ #ui hr{margin:4px 0} #upgrade{width:190px;padding:8px;top:6px;right:6px;font-size:11px}
+ #upgrade h2{font-size:15px;margin-bottom:4px}.upgradeBtn,.saveBtn,.deleteBtn{padding:5px;font-size:11px}
+ #inventory{left:50%;right:auto;transform:translateX(-50%);bottom:6px;width:220px;max-height:210px;font-size:11px}
+ #inventory h2{font-size:15px}.inventoryItem{padding:5px}.eatButton{padding:5px;font-size:10px}
+ #levelBox{left:6px;bottom:6px;font-size:14px;padding:5px 9px}
+ #message{bottom:220px;font-size:16px}
+ #fruitZone{width:220px;height:145px;padding-top:22px}.npcDialog{font-size:11px}
+ #mobileControls{display:block}
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="fruitZone"><div class="big">🍎</div><b>RANDOM TRÁI ÁC QUỶ</b><br>🛡️ KHU VỰC AN TOÀN<br><small>Quái không thể vào</small></div>
+  <div id="npc"><div id="npcFace">🧙</div>RANDOM NPC</div>
+  <div id="npcDialog">🧙 NPC RANDOM<br>Nhấn <b>E</b> hoặc nút E để random<br>💰 5.000.000$</div>
+  <div id="player"></div>
+  <div class="enemy" id="enemy1"><div class="hp"><div class="hpbar"></div></div></div>
+  <div class="enemy" id="enemy2"><div class="hp"><div class="hpbar"></div></div></div>
+  <div class="enemy" id="enemy3"><div class="hp"><div class="hpbar"></div></div></div>
+</div>
+
+<div id="ui">
+💰 Tiền: <span id="money">0</span>$<br>
+🍎 Trái: <span id="currentFruit">Chưa có</span><br>
+🥊 Combat: <span id="combatText">Chưa trang bị</span><hr>
+❤️ Máu: <span id="hp">100</span> / <span id="maxHp">100</span><br>
+⚡ Năng lượng: <span id="energy">100</span> / <span id="maxEnergy">100</span>
+<div class="energyBox"><div id="energyBar"></div></div>
+⭐ Điểm nâng cấp: <span id="points">0</span><hr>
+<b>PC:</b> WASD/Q/1/Z/X/E + Click
+<br><b>Mobile:</b> Joystick + nút cảm ứng
+<button class="saveBtn" id="saveBtn">💾 LƯU GAME</button>
+<button class="deleteBtn" id="deleteBtn">🗑️ XÓA SAVE</button>
+</div>
+
+<div id="upgrade">
+<h2>🆙 NÂNG CẤP</h2>
+❤️ Máu cấp: <span id="healthLevel">1</span><br>Máu tối đa: <span id="healthMax">100</span>
+<button class="upgradeBtn" id="healthBtn">❤️ +100 MÁU</button><br>
+⚡ Năng lượng cấp: <span id="energyLevel">1</span><br>Năng lượng tối đa: <span id="energyMax">100</span>
+<button class="upgradeBtn" id="energyBtn">⚡ +100 NĂNG LƯỢNG</button>
+</div>
+
+<div id="inventory"><h2>🎒 KHO ĐỒ</h2><div id="inventoryList">🎒 Kho đang trống.</div></div>
+<div id="levelBox">🏆 LV. <span id="levelNumber">1</span><br><small>Quái: <span id="kills">0</span>/5</small></div>
+<div id="message">Nhấn 1 để trang bị Combat!</div>
+
+<div id="mobileControls">
+  <div id="mobileTip">📱 Bản Mobile • Joystick để di chuyển</div>
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <button class="mobBtn" id="mbAttack">👊</button>
+  <button class="mobBtn" id="mbQ">Q</button>
+  <button class="mobBtn" id="mbZ">Z</button>
+  <button class="mobBtn" id="mbX">X</button>
+  <button class="mobBtn" id="mb1">1</button>
+  <button class="mobBtn" id="mbE">E</button>
+</div>
+
+<script>
+const SAVE_KEY="blox_fruits_save_v4";
+let playerX=500,playerY=300,speed=5,hp=100,maxHp=100,energy=100,maxEnergy=100;
+let healthLevel=1,energyLevel=1,upgradePoints=0,money=0,level=1,kills=0;
+const MAX_LEVEL=2450;let fightingStyle=false,currentFruit="Chưa có";
+let facingX=0,facingY=-1,keys={},cooldown=false;
+let joyX=0,joyY=0;
+let inventory={Rocket:0,Spin:0,Bomb:0,Blade:0,Flame:0};
+const fruits=[["Rocket","🚀"],["Spin","🌀"],["Bomb","💣"],["Blade","⚔️"],["Flame","🔥"]];
+const game=document.getElementById("game"),player=document.getElementById("player"),npc=document.getElementById("npc"),npcDialog=document.getElementById("npcDialog"),inventoryList=document.getElementById("inventoryList"),message=document.getElementById("message");
+const enemies=[
+ {el:document.getElementById("enemy1"),x:700,y:250,hp:100,maxHp:100,speed:1.5,damage:5,attack:0},
+ {el:document.getElementById("enemy2"),x:300,y:500,hp:100,maxHp:100,speed:1.3,damage:5,attack:0},
+ {el:document.getElementById("enemy3"),x:850,y:500,hp:150,maxHp:150,speed:1.7,damage:7,attack:0}
+];
+function safeZone(){return{left:innerWidth/2-150,right:innerWidth/2+150,top:innerHeight/2-95,bottom:innerHeight/2+95}}
+function positionNPC(){let z=safeZone();npc.style.left=z.right+25+"px";npc.style.top=z.top+55+"px"}positionNPC();addEventListener("resize",positionNPC);
+function updateUI(){
+ document.getElementById("money").textContent=money.toLocaleString("vi-VN");
+ document.getElementById("hp").textContent=Math.floor(hp);document.getElementById("maxHp").textContent=maxHp;
+ document.getElementById("energy").textContent=Math.floor(energy);document.getElementById("maxEnergy").textContent=maxEnergy;
+ document.getElementById("energyBar").style.width=Math.max(0,energy/maxEnergy*100)+"%";
+ document.getElementById("points").textContent=upgradePoints;document.getElementById("levelNumber").textContent=level;
+ document.getElementById("kills").textContent=kills%5;document.getElementById("healthLevel").textContent=healthLevel;
+ document.getElementById("energyLevel").textContent=energyLevel;document.getElementById("healthMax").textContent=maxHp;document.getElementById("energyMax").textContent=maxEnergy;
+ document.getElementById("currentFruit").textContent=currentFruit;document.getElementById("combatText").textContent=fightingStyle?"ĐÃ TRANG BỊ":"Chưa trang bị";renderInventory();
+}
+function renderInventory(){
+ inventoryList.innerHTML="";let empty=true;
+ fruits.forEach(f=>{let n=f[0],a=inventory[n]||0;if(a<=0)return;empty=false;
+  let item=document.createElement("div");item.className="inventoryItem";let name=document.createElement("span");name.textContent=f[1]+" "+n+" x"+a;
+  let b=document.createElement("button");b.className="eatButton";b.textContent="🍎 ĂN";b.addEventListener("click",()=>eatFruit(n));item.append(name,b);inventoryList.appendChild(item);
+ });if(empty)inventoryList.textContent="🎒 Kho đang trống.";
+}
+function eatFruit(name){if(!inventory[name]){message.textContent="❌ Không có trái này!";return}inventory[name]--;currentFruit=name;fightingStyle=false;message.textContent="🍎 ĐÃ ĂN "+name+"!";updateUI();saveGame(false)}
+function equipCombat(){currentFruit="Chưa có";fightingStyle=true;message.textContent="🥊 ĐÃ TRANG BỊ COMBAT!";updateUI();saveGame(false)}
+addEventListener("keydown",e=>{let k=e.key.toLowerCase();keys[k]=true;if(k==="w"){facingX=0;facingY=-1}if(k==="s"){facingX=0;facingY=1}if(k==="a"){facingX=-1;facingY=0}if(k==="d"){facingX=1;facingY=0}if(!e.repeat){if(k==="1")equipCombat();if(k==="q")dash();if(k==="z")skillZ();if(k==="x")skillX();if(k==="e")randomFruit()}});addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+function move(){
+ let dx=(keys.d?1:0)-(keys.a?1:0)+joyX,dy=(keys.s?1:0)-(keys.w?1:0)+joyY;
+ let len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
+ if(dx||dy){playerX+=dx*speed;playerY+=dy*speed;if(Math.abs(dx)>Math.abs(dy)){facingX=Math.sign(dx);facingY=0}else{facingX=0;facingY=Math.sign(dy)}}
+ playerX=Math.max(0,Math.min(innerWidth-42,playerX));playerY=Math.max(0,Math.min(innerHeight-42,playerY));
+ player.style.left=playerX+"px";player.style.top=playerY+"px";
+}
+function dash(){playerX+=facingX*150;playerY+=facingY*150;playerX=Math.max(0,Math.min(innerWidth-42,playerX));playerY=Math.max(0,Math.min(innerHeight-42,playerY))}
+function distance(e){return Math.hypot(e.x+22-(playerX+21),e.y+22-(playerY+21))}
+addEventListener("mousedown",e=>{if(e.button===0)attack()});
+function attack(){if(currentFruit!=="Chưa có")fruitAttack(currentFruit);else punch()}
+function punch(){if(!fightingStyle){message.textContent="❌ Nhấn 1 để trang bị Combat!";return}if(energy<1){message.textContent="⚡ Hết năng lượng!";return}energy--;enemies.forEach(e=>{if(e.hp>0&&distance(e)<90)damageEnemy(e,20)});updateUI()}
+function skillZ(){if(!fightingStyle)return;playerX+=facingX*180;playerY+=facingY*180;enemies.forEach(e=>{if(e.hp>0&&distance(e)<110){damageEnemy(e,50);knockback(e,150)}});message.textContent="⚡ Z! LAO THẲNG -50"}
+function skillX(){if(!fightingStyle)return;game.classList.add("shake");setTimeout(()=>game.classList.remove("shake"),350);enemies.forEach(e=>{if(e.hp>0&&distance(e)<230){damageEnemy(e,70);knockback(e,100)}});message.textContent="🌎 X! CHẤN ĐỘNG -70"}
+function fruitAttack(n){if(cooldown)return;cooldown=true;let dmg=0,range=140,kb=100,txt="";if(n==="Rocket"){dmg=50;range=350;txt="🚀 ROCKET -50"}if(n==="Spin"){dmg=60;range=180;txt="🌀 SPIN -60"}if(n==="Bomb"){dmg=100;range=180;txt="💣 BOMB -100"}if(n==="Blade"){dmg=100;range=140;txt="⚔️ BLADE -100"}if(n==="Flame"){dmg=100;range=140;txt="🔥 FLAME -100"}enemies.forEach(e=>{if(e.hp>0&&distance(e)<range){damageEnemy(e,dmg);knockback(e,kb)}});message.textContent=txt;setTimeout(()=>cooldown=false,n==="Spin"?1000:600)}
+function damageEnemy(e,a){if(e.hp<=0)return;e.hp-=a;let t=document.createElement("div");t.className="damage";t.textContent="-"+a;t.style.left=e.x+"px";t.style.top=e.y+"px";game.appendChild(t);setTimeout(()=>t.remove(),600);e.el.querySelector(".hpbar").style.width=Math.max(0,e.hp/e.maxHp*100)+"%";if(e.hp<=0)killEnemy(e)}
+function knockback(e,a){let dx=e.x-playerX,dy=e.y-playerY,d=Math.hypot(dx,dy);if(d)e.x+=dx/d*a,e.y+=dy/d*a}
+function killEnemy(e){e.hp=0;e.el.style.display="none";money+=300000;upgradePoints++;kills++;if(kills%5===0&&level<MAX_LEVEL){level++;message.textContent="🔥 LEVEL UP! LV."+level}else message.textContent="💰 +300.000$ | ⭐ +1 điểm";updateUI();saveGame(false);setTimeout(()=>respawn(e),1500)}
+function respawn(e){let z=safeZone(),x,y;do{x=Math.random()*(innerWidth-80);y=Math.random()*(innerHeight-80)}while(x>z.left-50&&x<z.right&&y>z.top-50&&y<z.bottom);e.x=x;e.y=y;e.hp=e.maxHp;e.el.style.display="block";e.el.style.left=x+"px";e.el.style.top=y+"px";e.el.querySelector(".hpbar").style.width="100%"}
+function updateEnemies(){let z=safeZone();enemies.forEach(e=>{if(e.hp<=0)return;let dx=playerX-e.x,dy=playerY-e.y,d=Math.hypot(dx,dy);if(d>55&&d<700){let nx=e.x+dx/d*e.speed,ny=e.y+dy/d*e.speed,inside=nx+22>z.left&&nx+22<z.right&&ny+22>z.top&&ny+22<z.bottom;if(!inside)e.x=nx,e.y=ny}if(d<=60&&e.attack<=0){hp=Math.max(0,hp-e.damage);e.attack=50;message.textContent="👹 QUÁI ĐÁNH! -"+e.damage+" HP";if(hp<=0)setTimeout(()=>hp=maxHp,1500);updateUI()}if(e.attack>0)e.attack--;e.el.style.left=e.x+"px";e.el.style.top=e.y+"px"})}
+function randomFruit(){let nx=npc.offsetLeft+35,ny=npc.offsetTop+35;if(Math.hypot(playerX+21-nx,playerY+21-ny)>150){message.textContent="🧙 Đứng gần NPC!";return}if(money<5000000){message.textContent="❌ Cần 5.000.000$!";return}money-=5000000;let f=fruits[Math.floor(Math.random()*fruits.length)];inventory[f[0]]++;message.textContent="🎉 Nhận được "+f[1]+" "+f[0]+"!";updateUI();saveGame(false)}
+document.getElementById("healthBtn").onclick=()=>{if(upgradePoints<1){message.textContent="❌ Không đủ điểm!";return}upgradePoints--;healthLevel++;maxHp+=100;hp=maxHp;message.textContent="❤️ Máu +100!";updateUI();saveGame(false)};
+document.getElementById("energyBtn").onclick=()=>{if(upgradePoints<1){message.textContent="❌ Không đủ điểm!";return}upgradePoints--;energyLevel++;maxEnergy+=100;energy=maxEnergy;message.textContent="⚡ Năng lượng +100!";updateUI();saveGame(false)};
+setInterval(()=>{if(energy<maxEnergy)energy++,updateUI()},200);
+function updateNPC(){let d=Math.hypot(playerX+21-(npc.offsetLeft+35),playerY+21-(npc.offsetTop+35));npcDialog.style.display=d<150?"block":"none"}
+function saveGame(show=true){localStorage.setItem(SAVE_KEY,JSON.stringify({playerX,playerY,hp,maxHp,energy,maxEnergy,healthLevel,energyLevel,upgradePoints,money,level,kills,fightingStyle,currentFruit,facingX,facingY,inventory}));if(show)message.textContent="💾 ĐÃ LƯU GAME!"}
+function loadGame(){let s=localStorage.getItem(SAVE_KEY);if(!s)return;try{let d=JSON.parse(s);Object.assign(window,{playerX:d.playerX??500,playerY:d.playerY??300,hp:d.hp??100,maxHp:d.maxHp??100,energy:d.energy??100,maxEnergy:d.maxEnergy??100,healthLevel:d.healthLevel??1,energyLevel:d.energyLevel??1,upgradePoints:d.upgradePoints??0,money:d.money??0,level:Math.min(d.level??1,MAX_LEVEL),kills:d.kills??0,fightingStyle:d.fightingStyle??false,currentFruit:d.currentFruit??"Chưa có",facingX:d.facingX??0,facingY:d.facingY??-1});if(d.inventory)fruits.forEach(f=>inventory[f[0]]=d.inventory[f[0]]??0);if(currentFruit!=="Chưa có")fightingStyle=false}catch(e){console.log(e)}}
+document.getElementById("saveBtn").onclick=()=>saveGame(true);
+document.getElementById("deleteBtn").onclick=()=>{if(confirm("Xóa toàn bộ dữ liệu game?")){localStorage.removeItem(SAVE_KEY);location.reload()}};
+setInterval(()=>saveGame(false),3000);
+
+/* Mobile joystick */
+const base=document.getElementById("joyBase"),knob=document.getElementById("joyKnob");let joyPointer=null;
+function setJoy(e){let r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=55,d=Math.hypot(dx,dy);if(d>max)dx=dx/d*max,dy=dy/d*max;knob.style.transform=`translate(${dx}px,${dy}px)`;joyX=dx/max;joyY=dy/max;if(Math.abs(joyX)>Math.abs(joyY)){facingX=Math.sign(joyX);facingY=0}else if(Math.abs(joyY)>0.05){facingX=0;facingY=Math.sign(joyY)}}
+base.addEventListener("pointerdown",e=>{joyPointer=e.pointerId;base.setPointerCapture(e.pointerId);setJoy(e)});
+base.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer)setJoy(e)});
+function resetJoy(){joyPointer=null;joyX=joyY=0;knob.style.transform="translate(0,0)"}
+base.addEventListener("pointerup",resetJoy);base.addEventListener("pointercancel",resetJoy);
+function mobileButton(id,fn){document.getElementById(id).addEventListener("pointerdown",e=>{e.preventDefault();fn()})}
+mobileButton("mbAttack",attack);mobileButton("mbQ",dash);mobileButton("mbZ",skillZ);mobileButton("mbX",skillX);mobileButton("mb1",equipCombat);mobileButton("mbE",randomFruit);
+
+function loop(){move();updateEnemies();updateNPC();requestAnimationFrame(loop)}
+loadGame();enemies.forEach(e=>{e.el.style.left=e.x+"px";e.el.style.top=e.y+"px"});player.style.left=playerX+"px";player.style.top=playerY+"px";updateUI();loop();
+</script>
+</body>
+</html>'''
+
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Đã tạo file {path}")
