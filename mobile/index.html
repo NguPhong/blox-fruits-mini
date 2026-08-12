@@ -115,9 +115,9 @@ button{font-family:Arial,sans-serif}
  <div id="npc"><div id="npcFace">🧙</div>RANDOM NPC</div>
  <div id="npcDialog">🧙 RANDOM NPC<br>Đứng gần NPC rồi nhấn E<br>💰 5.000.000$</div>
  <div id="player"></div>
- <div class="enemy" id="enemy1"><div class="hp"><div class="hpbar"></div></div></div>
- <div class="enemy" id="enemy2"><div class="hp"><div class="hpbar"></div></div></div>
- <div class="enemy" id="enemy3"><div class="hp"><div class="hpbar"></div></div></div>
+</div></div>
+</div></div>
+</div></div>
 </div>
 
 
@@ -161,7 +161,7 @@ button{font-family:Arial,sans-serif}
 </div>
 
 <div id="levelBox">🏆 LV. <span id="levelNumber">1</span><br><small>Quái: <span id="kills">0</span>/5</small></div>
-<div id="message">Nhấn 1 để trang bị Combat!</div>
+<div id="message">👹 Quái đang có: <span id="enemyCount">0</span></div>
 <div id="mobileControls">
  <div id="mobileTip">📱 JOYSTICK = DI CHUYỂN</div>
  <div id="joyBase"><div id="joyKnob"></div></div>
@@ -218,11 +218,41 @@ const player=document.getElementById("player");
 const npc=document.getElementById("npc");
 const message=document.getElementById("message");
 
-const enemies=[
- {el:document.getElementById("enemy1"),x:100,y:150,hp:100,maxHp:100,speed:1.2,damage:5,atk:0},
- {el:document.getElementById("enemy2"),x:400,y:500,hp:100,maxHp:100,speed:1.4,damage:5,atk:0},
- {el:document.getElementById("enemy3"),x:800,y:180,hp:150,maxHp:150,speed:1.6,damage:7,atk:0}
-];
+const enemies=[];
+
+function createEnemy(x=null,y=null){
+ const el=document.createElement("div");
+ el.className="enemy";
+ el.innerHTML='<div class="hp"><div class="hpbar"></div></div>';
+ game.appendChild(el);
+
+ const z=zone();
+ if(x===null || y===null){
+  do{
+   x=Math.random()*(innerWidth-55);
+   y=Math.random()*(innerHeight-55);
+  }while(x>z.l-55&&x<z.r&&y>z.t-55&&y<z.b);
+ }
+
+ const maxHp=100;
+ const e={
+  el,x,y,hp:maxHp,maxHp,
+  speed:1.2+Math.random()*0.8,
+  damage:5+Math.floor(Math.random()*4),
+  atk:0
+ };
+ enemies.push(e);
+ el.style.left=x+"px";
+ el.style.top=y+"px";
+ el.querySelector(".hpbar").style.width="100%";
+ return e;
+}
+
+function summonTwoEnemies(){
+ createEnemy();
+ createEnemy();
+ message.textContent="👹 +2 QUÁI VỪA XUẤT HIỆN!";
+}
 
 function zone(){
  return {l:innerWidth/2-150,r:innerWidth/2+150,t:innerHeight/2-95,b:innerHeight/2+95};
@@ -305,10 +335,14 @@ function kill(e){
 
 function respawn(e){
  const z=zone();let x,y;
- do{x=Math.random()*(innerWidth-70);y=Math.random()*(innerHeight-70)}
- while(x>z.l-50&&x<z.r&&y>z.t-50&&y<z.b);
+ do{
+  x=Math.random()*(innerWidth-55);
+  y=Math.random()*(innerHeight-55);
+ }while(x>z.l-55&&x<z.r&&y>z.t-55&&y<z.b);
+
  e.x=x;e.y=y;e.hp=e.maxHp;e.el.style.display="block";
- e.el.style.left=x+"px";e.el.style.top=y+"px";e.el.querySelector(".hpbar").style.width="100%";
+ e.el.style.left=x+"px";e.el.style.top=y+"px";
+ e.el.querySelector(".hpbar").style.width="100%";
 }
 
 function punch(){
@@ -471,6 +505,7 @@ function tap(id,fn){
 tap("mbAttack",attack);tap("mbQ",dash);tap("mbZ",skillZ);tap("mbX",skillX);tap("mb1",equip);tap("mbE",randomFruit);
 
 function loop(){
+ document.getElementById("enemyCount").textContent=enemies.filter(e=>e.hp>0).length;
  move();enemiesMove();
  const d=Math.hypot(playerX+21-(npc.offsetLeft+37),playerY+21-(npc.offsetTop+37));
  document.getElementById("npcDialog").style.display=d<160?"block":"none";
@@ -478,8 +513,16 @@ function loop(){
 }
 
 load();setup();
-enemies.forEach(e=>{e.el.style.left=e.x+"px";e.el.style.top=e.y+"px"});
-player.style.left=playerX+"px";player.style.top=playerY+"px";
+
+/* Triệu hồi 2 quái ngay khi bắt đầu */
+createEnemy();
+createEnemy();
+
+/* Cứ mỗi 1 giây triệu hồi thêm đúng 2 quái */
+setInterval(summonTwoEnemies,1000);
+
+player.style.left=playerX+"px";
+player.style.top=playerY+"px";
 ui();loop();
 </script>
 </body>
